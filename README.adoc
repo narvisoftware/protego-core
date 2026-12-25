@@ -33,7 +33,7 @@ I've implemented only RBAC0, but with the addition of "dynamic evaluation of per
 That means that in order to avoid the role "explosion", the permissions are evaluated at runtime based on user's and resource attributes.
 
 We cannot create a role for each combination of user and resource attributes.
-For example a access rule can be: _"User can READ patient's records if it is a doctor, the patient have an appointment to the doctor and can only access records related to the medicine branch that the doctor is part of.
+For example a access rule can be: _"User can READ resident's records if it is a doctor, the resident have an appointment to the doctor and can only access records related to the medicine branch that the doctor is part of.
 But this only during the working hours of the doctor."_ This can be done, of course, only if we evaluate the rule at runtime based of the attributes of the doctor, of the user and of the medical records.
 
 Here I need to mention to be aware what represents security concerns and what is business flow.
@@ -55,7 +55,7 @@ image::https://badgers.space/badge/foo/Warning/orange?icon=feather-alert-triangl
 
 To keep things simple and to contradict Nassim Taleb who wrote on _Antifragile_ that _"Technothinkers love precision at the expense of applicability"_, there are no negative permissions or better said: *policy rules cannot explicitly deny access*.
 This is in concordance with NIST RBAC.
-The poly rule can permit something or just withold his vote.
+The poly rule can permit something or just withold his policyRuleDecision.
 And also there are no roles.
 Because I didn't find any real use of roles when using attribute-based authorization.
 
@@ -74,7 +74,7 @@ Because I didn't find any real use of roles when using attribute-based authoriza
 To better understand the framework here is an example.
 Let's take the previous one:
 
-_"User can READ patient's records if it is a doctor, the patient have an appointment to the doctor and can only access records related to the medicine branch that the doctor is part of.
+_"User can READ resident's records if it is a doctor, the resident have an appointment to the doctor and can only access records related to the medicine branch that the doctor is part of.
 But this only during the working hours of the doctor."_
 
 The implementations used in the code are from https://github.com/narvisoftware/protego-basic[protego-basic].
