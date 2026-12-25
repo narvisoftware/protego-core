@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 
+import com.google.common.collect.ImmutableMap;
 import lombok.Data;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -32,6 +33,7 @@ public class LoggingAuditProvider<P extends Permission, PR extends PolicyRule> i
 //  public static String CURRENT_SUBJECT = "currentSubject";
   public static String CALLING_METHODS = "callingMethods";
   public static String POLICY_RULES = "policyRules";
+  public static String SUMMARY = "summary";
   public static String EVALUATION_DECISION = "evaluationDecision";
 
 //  public abstract String getCurrentSubjectIdentification();
@@ -62,6 +64,13 @@ public class LoggingAuditProvider<P extends Permission, PR extends PolicyRule> i
     logElements.put(CALLING_METHODS, mapCallingStackFrames);
 
     List<VoteDescription> votedRules = collectVotes(votes);
+
+    Map summary = new LinkedHashMap();
+    for (VoteDescription vote : votedRules) {
+      summary.put(vote.getPolicyRuleClass().getSimpleName(), vote.getPolicyRuleDecision().name());
+    }
+    logElements.put(SUMMARY, summary);
+
     logElements.put(POLICY_RULES, votedRules);
 
     LoggingEventBuilder logBuilder;
