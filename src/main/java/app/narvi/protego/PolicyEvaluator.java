@@ -1,51 +1,47 @@
 package app.narvi.protego;
 
+import static app.narvi.protego.permission.PermissionDecision.PolicyRuleDecision.INCOMPATIBLE_RULE;
 import static app.narvi.protego.permission.PermissionDecision.PolicyRuleDecision.PERMIT;
 import static app.narvi.protego.permission.PermissionDecision.PolicyRuleDecision.SKIPPED;
 
 import java.lang.invoke.MethodHandles;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Set;
 import java.util.stream.Collectors;
 
 import com.google.common.base.Splitter;
+import lombok.Builder;
+import lombok.Singular;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import app.narvi.protego.PolicyRulesProvider.VotingPolicyRulesCollection;
-import app.narvi.protego.audit.AuditServices;
+import app.narvi.protego.audit.AuditProvider;
+import app.narvi.protego.audit.Vote;
 import app.narvi.protego.audit.Votes;
 import app.narvi.protego.permission.Permission;
 import app.narvi.protego.permission.PermissionDecision;
 
-public class PolicyEvaluator<PRP extends PolicyRulesProvider> {
+public class PolicyEvaluator<PRP extends PolicyRulesProvider, AP extends AuditProvider> {
 
   private static final Logger LOG = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
   private final Set<PRP> policyRulesProviders;
 
+  private final Set<AP> auditProviders;
+
   private static PolicyEvaluator soleInstance;
 
-  private PolicyEvaluator(Set<PRP> policyRulesProviders) {
+  @Builder
+  private PolicyEvaluator(@Singular Set<PRP> policyRulesProviders,@Singular Set<AP> auditProviders) {
+    soleInstance = this;
     this.policyRulesProviders = Collections.unmodifiableSet(policyRulesProviders);
+    this.auditProviders = Collections.unmodifiableSet(auditProviders);
   }
 
-  public static <PRP extends PolicyRulesProvider> void registerProviders(PRP... policyRulesProviders) {
-    if (soleInstance != null) {
-      throw new IllegalAPIUsageException("RulesCollection has already being set.");
-    }
-    if (policyRulesProviders == null || policyRulesProviders.length == 0) {
-      throw new NullPointerException("At least one RulesCollection must be provided.");
-    }
-
-    soleInstance = new PolicyEvaluator(Set.of(policyRulesProviders));
-  }
 
   public static void evaluatePermission(Permission permission) {
     if (!hasPermission(permission)) {
@@ -78,28 +74,28 @@ public class PolicyEvaluator<PRP extends PolicyRulesProvider> {
       if (permissionGranted) {
         votes.add(PermissionDecision.with(SKIPPED)
                 .reason(allowingAccessPolicyRule.getClass().getSimpleName() + " already voted " + PERMIT),
-            aVotingPolicyRule);
+            aVotingPolicyRule.getClass());
         //skip voting (already PERMITTED)
         continue;
       }
       PermissionDecision permissionDecision = aVotingPolicyRule.votePermission();
-      votes.add(permissionDecision, aVotingPolicyRule);
+      votes.add(permissionDecision, aVotingPolicyRule.getClass());
       if (permissionDecision.getDecision() == PERMIT) {
         permissionGranted = true;
         allowingAccessPolicyRule = aVotingPolicyRule;
       }
     }
 
-    Map<Class<? extends PolicyRule>, String> skippedPolicyRules = new LinkedHashMap<>();
     for(VotingPolicyRulesCollection policyRulesCollection : collectedPolicyRules) {
-      for(Entry<Class<? extends PolicyRule>, String> skippedRule : (Set<Entry<Class<? extends PolicyRule>, String>>)policyRulesCollection.getSkippedPolicyRules().entrySet()) {
-        skippedPolicyRules.put(skippedRule.getKey(), skippedRule.getValue());
+      for(Entry<Class<? extends PolicyRule>, String> skippedRule : (Set<Entry<Class<? extends PolicyRule>, String>>)policyRulesCollection.getIncompatiblePolicyRules().entrySet()) {
+        PermissionDecision permissionDecision = PermissionDecision.with(INCOMPATIBLE_RULE).reason(skippedRule.getValue());
+        Vote vote = new Vote(permissionDecision, skippedRule.getKey());
+        votes.add(vote);
       }
     }
 
-
-    AuditServices.getAuditProviders()
-        .forEach(auditProvider -> auditProvider.audit(permission, votes, skippedPolicyRules, getCallingMethods()));
+    soleInstance.auditProviders
+        .forEach((auditProvider) -> ((AuditProvider)auditProvider).audit(permission, votes, getCallingMethods()));
     return permissionGranted;
   }
 
@@ -117,7 +113,7 @@ public class PolicyEvaluator<PRP extends PolicyRulesProvider> {
     }
 
     List<String> callingMethods = new ArrayList<>();
-    for(StackTraceElement callingFrame : callingFrames) {
+    for(StackTraceElement callingFrame: callingFrames) {
       List<String> classPackages = Splitter.on('.')
           .trimResults()
           .omitEmptyStrings()

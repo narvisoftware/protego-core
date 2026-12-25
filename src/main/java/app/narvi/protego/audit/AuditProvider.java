@@ -10,6 +10,6 @@ import app.narvi.protego.PolicyRule;
 
 public interface AuditProvider<P extends Permission, PR extends PolicyRule> {
 
-  void audit(P permission, Votes votes,  Map<Class<? super PolicyRule>, String> skippedPolicyRules, List<String> callingStackFrames);
+  void audit(P permission, Votes votes, List<String> callingStackFrames);
 
 }

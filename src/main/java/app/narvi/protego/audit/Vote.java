@@ -9,19 +9,19 @@ import app.narvi.protego.permission.PermissionDecision;
 public class Vote<PR extends PolicyRule> {
 
   private PermissionDecision permissionDecision;
-  private PR policyRule;
+  private Class<PR> policyRuleClass;
 
-  Vote(PermissionDecision permissionDecision, PR policyRule) {
+  public Vote(PermissionDecision permissionDecision, Class<PR> policyRuleClass) {
     this.permissionDecision = permissionDecision;
-    this.policyRule = policyRule;
+    this.policyRuleClass = policyRuleClass;
   }
 
   public PermissionDecision getPermissionDecision() {
     return permissionDecision;
   }
 
-  public PR getPolicyRule() {
-    return policyRule;
+  public Class<PR> getPolicyRule() {
+    return policyRuleClass;
   }
 
 }

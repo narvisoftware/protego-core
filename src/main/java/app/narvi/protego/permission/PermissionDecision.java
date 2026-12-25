@@ -5,9 +5,9 @@ public class PermissionDecision {
   public enum PolicyRuleDecision {
     PERMIT,
     DENY,
-    ABSTAIN,
     SKIPPED,
-    INCOMPATIBLE
+    INCOMPATIBLE_RULE,
+    RULE_DISABLED
   }
 
   private PolicyRuleDecision policyRuleDecision;

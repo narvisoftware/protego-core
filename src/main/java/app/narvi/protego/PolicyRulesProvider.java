@@ -14,7 +14,7 @@ public interface PolicyRulesProvider {
   public static class VotingPolicyRulesCollection<PR extends PolicyRule> {
     private Collection<PR> votingPolicyRules = new ArrayList<>();
     //key = skipped class, value = reason why is skipped
-    private Map<Class<? extends PolicyRule>, String> skippedPolicyRules = new LinkedHashMap<>();
+    private Map<Class<? extends PolicyRule>, String> incompatiblePolicyRules = new LinkedHashMap<>();
 
     public Collection<? extends PolicyRule> getVotingPolicyRules() {
       return votingPolicyRules;
@@ -24,17 +24,17 @@ public interface PolicyRulesProvider {
       this.votingPolicyRules.add(votingPolicyRules);
     }
 
-    public void addUnableToVotePolicyRules(Class<? extends PolicyRule> policyRuleClass, String raeson) {
-      skippedPolicyRules.put(policyRuleClass, raeson);
+    public void addIncompatiblePolicyRules(Class<? extends PolicyRule> policyRuleClass, String reason) {
+      incompatiblePolicyRules.put(policyRuleClass, reason);
     }
 
-    public Map<Class<? extends PolicyRule>, String> getSkippedPolicyRules() {
-      return skippedPolicyRules;
+    public Map<Class<? extends PolicyRule>, String> getIncompatiblePolicyRules() {
+      return incompatiblePolicyRules;
     }
 
-    public void setSkippedPolicyRules(
-        Map<Class<? extends PolicyRule>, String> skippedPolicyRules) {
-      this.skippedPolicyRules = skippedPolicyRules;
+    public void setIncompatiblePolicyRules(
+        Map<Class<? extends PolicyRule>, String> incompatiblePolicyRules) {
+      this.incompatiblePolicyRules = incompatiblePolicyRules;
     }
   }
 

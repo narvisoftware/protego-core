@@ -1,12 +1,18 @@
 package app.narvi.protego.permission;
 
 
-public interface Permission<A extends Action, PR extends ProtectedResource, AC extends Iterable<?>> {
+import java.lang.reflect.Field;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+public interface Permission<PR, A extends Enum, AC> {
 
   A getAction();
 
   PR getProtectedResource();
 
-  AC getAdditionalContext();
+  List<AC> getAdditionalContext();
 
+  Map<String, String> resourceAsPropertiesMap();
 }
